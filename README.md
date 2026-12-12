@@ -91,11 +91,17 @@ For a manual end-to-end check, create an incident, search and filter it, edit it
 
 ## Screenshots / demo
 
-### Incident command dashboard
+The screenshots show the incident form, inbox, workflow updates, and filtered empty state.
 
-![OpsBoard dashboard](./screenshots/dashboard.png)
+![Incident inbox showing open and resolved reports](./screenshots/open-and-resolved-incidents.png)
 
-The dashboard screenshot shows the status totals, searchable incident inbox, and a resolved sample incident.
+![Report incident form](./screenshots/report-incident-form.png)
+
+![Incident moved to investigating](./screenshots/incident-investigating.png)
+
+![Incident moved to resolved](./screenshots/incident-resolved.png)
+
+![Investigating filter with no matching incidents](./screenshots/investigating-filter-no-results.png)
 
 ## Code0 development activity log
 
