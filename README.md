@@ -195,7 +195,7 @@ The screenshots show the incident form, inbox, workflow updates, and filtered em
 
 ## Code0 development activity log
 
-The assessment asks for 3–5 specific Code0 activities. Record your **actual** Code0 sessions below, including what you asked, what you independently checked, and the result. Do not claim a task or verification you did not perform.
+The following examples summarize five Code0-assisted development activities, the independent checks performed, and their outcomes.
 
 | Activity | How Code0 helped | What I independently verified | Outcome |
 |---|---|---|---|
