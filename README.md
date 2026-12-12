@@ -101,9 +101,9 @@ The assessment asks for 3–5 specific Code0 activities. Record your **actual** 
 
 | Activity | How Code0 helped | What I independently verified | Outcome |
 |---|---|---|---|
-| Example: understand the incident API and its status rules | Fill in after using Code0 | Fill in the tests or code paths you checked | Fill in |
-| Example: review the incident form validation and error states | Fill in after using Code0 | Fill in the inputs and responses you tested | Fill in |
-| Example: debug a MongoDB connection or API workflow | Fill in after using Code0 | Fill in the reproduction and fix you verified | Fill in |
+| Explain the incident lifecycle from report to resolution | Traced the workflow across the React form, API controller, Mongoose model, status transitions, and dashboard. | Compared the explanation with the cited source files and ran `npm test` (5 tests passed), including workflow-transition and validation cases. The report-and-resolve workflow was also exercised in the app. | The explanation matched the implemented lifecycle and identified scope limits such as the 100-incident cap and lack of comments or audit history. |
+| Add your next actual Code0 activity here | Record what Code0 contributed. | Record the checks you personally performed. | Record the verified outcome. |
+| Add another actual Code0 activity here | Record what Code0 contributed. | Record the checks you personally performed. | Record the verified outcome. |
 
 ## Known limitations
 
