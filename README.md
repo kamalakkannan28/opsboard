@@ -102,7 +102,7 @@ The assessment asks for 3–5 specific Code0 activities. Record your **actual** 
 | Activity | How Code0 helped | What I independently verified | Outcome |
 |---|---|---|---|
 | Explain the incident lifecycle from report to resolution | Traced the workflow across the React form, API controller, Mongoose model, status transitions, and dashboard. | Compared the explanation with the cited source files and ran `npm test` (5 tests passed), including workflow-transition and validation cases. The report-and-resolve workflow was also exercised in the app. | The explanation matched the implemented lifecycle and identified scope limits such as the 100-incident cap and lack of comments or audit history. |
-| Add your next actual Code0 activity here | Record what Code0 contributed. | Record the checks you personally performed. | Record the verified outcome. |
+| Explain search and severity filtering | Described case-insensitive substring search across title and service, exact severity matching, combined filters, debounce, and clearing filters. | Checked the frontend filter state and debounce in `client/src/App.jsx` and the title/service and severity query construction in `server/src/controllers/incidentController.js`. Live API requests for `search=payment` and `severity=critical` returned HTTP 200 with no matching records; browser-control verification was not completed. | Confirmed the documented filter logic matches the implementation. The API accepted both requests, but populated-result behavior through browser controls remains unverified. |
 | Add another actual Code0 activity here | Record what Code0 contributed. | Record the checks you personally performed. | Record the verified outcome. |
 
 ## Known limitations
