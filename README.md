@@ -1,0 +1,113 @@
+# OpsBoard
+
+OpsBoard is a lightweight incident command center for small engineering teams. It gives responders one place to report service disruptions, track investigation progress, and record resolution.
+
+## Features
+
+- Responsive incident-command dashboard with live totals for open, investigating, and resolved incidents
+- Report and edit incidents with required title and service, severity, and a 1,000-character description
+- Move incidents through the guarded workflow: **Open → Investigating → Resolved**, with a reopen path
+- Search incidents by title or service, filter by status and severity, and sort by newest, oldest, or severity
+- Delete incidents with a confirmation step
+- Validation, loading/empty/error states, and clear action feedback
+- REST API backed by MongoDB and an automated Node test suite
+
+## Technology
+
+- **MongoDB** and **Mongoose**
+- **Express 5** and **Node.js**
+- **React 19** and **Vite**
+- **node:test** and **Supertest**
+
+## Architecture
+
+```text
+React + Vite
+    │ /api (Vite development proxy)
+    ▼
+Express routes → controllers → Mongoose model
+    │
+    ▼
+MongoDB
+```
+
+### API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/incidents?search=&status=&severity=` | Search and filter the latest 100 incidents |
+| `GET` | `/api/incidents/stats` | Get counts by workflow status |
+| `POST` | `/api/incidents` | Create an incident |
+| `PUT` | `/api/incidents/:id` | Update incident details |
+| `PATCH` | `/api/incidents/:id/status` | Apply an allowed status transition |
+| `DELETE` | `/api/incidents/:id` | Delete an incident |
+
+## Requirements
+
+- Node.js **20.6 or newer**
+- MongoDB Community Server running locally, or a MongoDB Atlas connection string
+- npm
+
+## Setup and run (Windows PowerShell)
+
+1. Start MongoDB Community Server (or prepare an Atlas database).
+2. In a terminal, configure and start the API:
+
+   ```powershell
+   cd .\server
+   Copy-Item .env.example .env
+   # Edit .env and set MONGO_URI if your MongoDB URL differs from the local default.
+   npm install
+   npm run dev
+   ```
+
+3. In a **second** terminal, start the React app:
+
+   ```powershell
+   cd .\client
+   npm install
+   npm run dev
+   ```
+
+4. Open the Vite URL printed in the client terminal (normally `http://localhost:5173`).
+
+Do not commit `.env` or publish database credentials. For a production frontend, configure the API URL and deployment environment for your host; the Vite proxy in this project is for local development.
+
+## Testing and production build
+
+The API tests cover the workflow rules, required-field validation, invalid IDs, malformed JSON, and unknown routes. They do not require a running MongoDB instance.
+
+```powershell
+cd .\server
+npm test
+
+cd ..\client
+npm run build
+```
+
+For a manual end-to-end check, create an incident, search and filter it, edit it, move it to investigating, resolve it, and reopen it. Verify the dashboard counts change after each status update.
+
+## Screenshots / demo
+
+### Incident command dashboard
+
+![OpsBoard dashboard](./screenshots/dashboard.png)
+
+The dashboard screenshot shows the status totals, searchable incident inbox, and a resolved sample incident.
+
+## Code0 development activity log
+
+The assessment asks for 3–5 specific Code0 activities. Record your **actual** Code0 sessions below, including what you asked, what you independently checked, and the result. Do not claim a task or verification you did not perform.
+
+| Activity | How Code0 helped | What I independently verified | Outcome |
+|---|---|---|---|
+| Example: understand the incident API and its status rules | Fill in after using Code0 | Fill in the tests or code paths you checked | Fill in |
+| Example: review the incident form validation and error states | Fill in after using Code0 | Fill in the inputs and responses you tested | Fill in |
+| Example: debug a MongoDB connection or API workflow | Fill in after using Code0 | Fill in the reproduction and fix you verified | Fill in |
+
+## Known limitations
+
+- No authentication or role-based access; anyone who can reach the API can modify incidents.
+- The list endpoint returns at most the latest 100 matching incidents; pagination is not implemented.
+- No incident comments, assignment, notifications, or audit history.
+- Concurrent edits use last-write-wins behavior.
