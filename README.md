@@ -21,17 +21,107 @@ OpsBoard is a lightweight incident command center for small engineering teams. I
 
 ## Architecture
 
-```text
-React + Vite
-    │ /api (Vite development proxy)
-    ▼
-Express routes → controllers → Mongoose model
-    │
-    ▼
-MongoDB
+OpsBoard uses a React single-page application for the dashboard and an Express REST API for incident operations. The API persists incident records in MongoDB through Mongoose. During local development, Vite forwards browser requests under `/api` to the Express server.
+
+```mermaid
+flowchart LR
+    responder["Responder"]
+
+    subgraph frontend["React client · client/"]
+        ui["App.jsx<br/>Dashboard state, filters, sorting, stats"]
+        form["IncidentForm.jsx<br/>Create and edit"]
+        list["IncidentList.jsx<br/>Incident cards and actions"]
+        api["api.js<br/>HTTP requests and API errors"]
+        ui <--> form
+        ui <--> list
+        ui --> api
+    end
+
+    subgraph localdev["Local development"]
+        vite["Vite dev server<br/>/api proxy"]
+    end
+
+    subgraph backend["Express API · server/"]
+        app["app.js<br/>JSON parsing, CORS, error middleware"]
+        routes["incidentRoutes.js<br/>HTTP routes and ID validation"]
+        controller["incidentController.js<br/>Filtering, CRUD, workflow rules"]
+        model["Incident.js<br/>Mongoose schema and validation"]
+        app --> routes --> controller --> model
+    end
+
+    dbconfig["config/db.js<br/>MongoDB connection"]
+    mongo[("MongoDB")]
+
+    responder --> ui
+    api -->|"fetch /api/incidents"| vite
+    vite -->|"http://localhost:5000"| app
+    model --> mongo
+    dbconfig --> mongo
+    mongo -. "query results" .-> model
+    model -. "documents / errors" .-> controller
+    controller -. "JSON response" .-> routes
+    routes -.-> app
+    app -.-> vite
+    vite -.-> api
+    api -.-> ui
 ```
 
+### Project structure
+
+```text
+opsboard/
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── IncidentForm.jsx
+│   │   │   └── IncidentList.jsx
+│   │   ├── api.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   └── vite.config.js
+└── server/
+    ├── src/
+    │   ├── config/db.js
+    │   ├── controllers/incidentController.js
+    │   ├── middleware/errorHandler.js
+    │   ├── models/Incident.js
+    │   ├── routes/incidentRoutes.js
+    │   ├── utils/
+    │   │   ├── HttpError.js
+    │   │   └── transitions.js
+    │   ├── app.js
+    │   └── server.js
+    └── tests/api.test.js
+```
+
+### Responsibilities and request flow
+
+1. **UI and client state:** `App.jsx` loads the incident list and status totals, manages search/filter/sort state, and coordinates create, edit, status, and delete actions. `IncidentForm.jsx` handles create/edit input; `IncidentList.jsx` renders incidents and available actions.
+2. **Client API boundary:** `client/src/api.js` sends JSON requests to `/api/incidents`, parses API responses, and turns unsuccessful responses into user-visible errors. The UI refreshes its list and totals after a successful change.
+3. **Development routing:** `client/vite.config.js` proxies `/api` requests to `http://localhost:5000`. This proxy is for local development; production hosting must provide the API URL/routing separately.
+4. **HTTP application:** `server/src/app.js` configures CORS and JSON parsing, mounts the incident router, then registers not-found and centralized error handlers.
+5. **Routes and business logic:** `incidentRoutes.js` maps HTTP methods to controller functions and rejects malformed MongoDB IDs. `incidentController.js` builds list filters, computes status totals, restricts editable fields, and enforces allowed status transitions.
+6. **Persistence:** `Incident.js` defines required fields, length limits, severity and status enums, timestamps, and the resolution time. Controllers use the model to read and persist MongoDB documents. `server.js` connects to MongoDB before accepting API traffic.
+7. **Error handling:** Expected request, validation, and workflow errors are returned as JSON with appropriate HTTP status codes. Unexpected server errors are logged and returned as a generic error response.
+
+For example, resolving an incident follows this path: the UI calls `api.setStatus`; Express routes the `PATCH /api/incidents/:id/status` request to the controller; the controller checks the requested transition and updates `resolvedAt`; Mongoose saves the document; the updated incident is returned to the client, which refreshes the dashboard.
+
+### Incident data
+
+| Field | Purpose |
+|---|---|
+| `title` | Required incident summary, up to 100 characters |
+| `service` | Required affected service, up to 50 characters |
+| `description` | Optional details, up to 1,000 characters |
+| `severity` | `low`, `medium`, `high`, or `critical` |
+| `status` | `open`, `investigating`, or `resolved` |
+| `resolvedAt` | Resolution timestamp, cleared when an incident is reopened |
+| `createdAt`, `updatedAt` | Mongoose-managed record timestamps |
+
 ### API
+
+The REST API is mounted at `/api/incidents`. List filters can be combined; search matches incident titles and service names.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
