@@ -197,13 +197,35 @@ The screenshots show the incident form, inbox, workflow updates, and filtered em
 
 The following examples summarize five Code0-assisted development activities, the independent checks performed, and their outcomes.
 
-| Activity | How Code0 helped | What I independently verified | Outcome |
-|---|---|---|---|
-| Explain the incident lifecycle from report to resolution | Traced the workflow across the React form, API controller, Mongoose model, status transitions, and dashboard. | Compared the explanation with the cited source files and ran `npm.cmd test` (5 tests passed), including workflow-transition and validation cases. The report-and-resolve workflow was also exercised in the app. | The explanation matched the implemented lifecycle and identified scope limits such as the 100-incident cap and lack of comments or audit history. |
-| Explain search and severity filtering | Described case-insensitive substring search across title and service, exact severity matching, combined filters, debounce, and clearing filters. | Checked the frontend filter state and debounce in `client/src/App.jsx` and the title/service and severity query construction in `server/src/controllers/incidentController.js`. Live API requests for `search=payment` and `severity=critical` returned HTTP 200 with no matching records; browser-control verification was not completed. | Confirmed the documented filter logic matches the implementation. The API accepted both requests, but populated-result behavior through browser controls remains unverified. |
-| Explain server validation and API error handling | Traced editable-field allowlisting, Mongoose constraints, JSON parsing, invalid-ID checks, status-transition conflicts, and missing-incident responses. | Reviewed `server/src/controllers/incidentController.js`, `server/src/middleware/errorHandler.js`, and `server/tests/api.test.js`; ran `npm.cmd test` (5 passed). Confirmed the transition test covers the helper directly, not the endpoint's HTTP 409 response. | The explanation matched the implementation. Identified that the 409 endpoint response is not directly covered by the current tests. |
-| Create a manual incident-workflow test checklist | Generated a checklist covering reporting, required fields, editing, investigation, resolution, reopening, count updates, and persistence after refresh. | Ran the checklist in the app using a disposable incident and confirmed the requested workflow works. | Confirmed the main incident lifecycle and dashboard counts work end to end. |
-| Verify setup instructions against project configuration | Compared the README commands with the package scripts, environment example, and Vite proxy; identified the Node.js minimum and fixed-port caveats. | Confirmed both `dev` scripts, `PORT=5000`, the local MongoDB URI, Vite's proxy target, and Vite 8.4.2's Node.js requirement (`^20.19.0 || >=22.12.0`). | Updated the README with compatible Node.js versions and Windows `npm.cmd` commands, and noted that a changed API port requires a matching proxy update. |
+### 1. Trace the incident lifecycle
+
+- **How Code0 helped:** Traced the workflow across the React form, API controller, Mongoose model, status transitions, and dashboard.
+- **Independent verification:** Compared the explanation with the source files, ran `npm.cmd test` (5 tests passed), and exercised reporting and resolving an incident in the app.
+- **Outcome:** Confirmed the explanation matched the implementation and identified scope limits: a 100-incident cap and no comments or audit history.
+
+### 2. Explain search and severity filtering
+
+- **How Code0 helped:** Described case-insensitive title/service search, exact severity matching, combined filters, debounce, and clearing filters.
+- **Independent verification:** Checked `client/src/App.jsx` and `server/src/controllers/incidentController.js`. API requests for `search=payment` and `severity=critical` returned HTTP 200 with no matches; populated-result behavior through browser controls was not verified.
+- **Outcome:** Confirmed the documented filter logic matches the code. The API accepted both requests, but browser verification with matching records remains outstanding.
+
+### 3. Review server validation and API errors
+
+- **How Code0 helped:** Traced editable-field allowlisting, Mongoose constraints, JSON parsing, invalid-ID checks, status-transition conflicts, and missing-incident responses.
+- **Independent verification:** Reviewed `server/src/controllers/incidentController.js`, `server/src/middleware/errorHandler.js`, and `server/tests/api.test.js`; ran all 5 tests. Confirmed the transition test covers the helper, not the endpoint's HTTP 409 response.
+- **Outcome:** Confirmed the explanation matched the implementation and documented that the 409 endpoint response is not directly covered by the current tests.
+
+### 4. Create a manual incident-workflow checklist
+
+- **How Code0 helped:** Produced a checklist for reporting, required fields, editing, investigation, resolution, reopening, count updates, and persistence after refresh.
+- **Independent verification:** Ran the checklist in the app with a disposable incident.
+- **Outcome:** Confirmed the main incident lifecycle and dashboard counts work end to end.
+
+### 5. Verify setup instructions against project configuration
+
+- **How Code0 helped:** Compared the README commands with the package scripts, environment example, and Vite proxy; identified the Node.js minimum and fixed-port caveats.
+- **Independent verification:** Confirmed both `dev` scripts, `PORT=5000`, the local MongoDB URI, Vite's proxy target, and Vite 8.4.2's Node.js requirement (`^20.19.0 || >=22.12.0`).
+- **Outcome:** Updated the README with compatible Node.js versions and Windows `npm.cmd` commands, and noted that changing the API port requires a matching proxy update.
 
 ## Known limitations
 
